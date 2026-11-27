@@ -1,0 +1,27 @@
+name: fetch-assets
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/fetch.yml'
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download binary assets from the original site
+        run: |
+          B=https://daralaman-evaluation-83qx.deed.page
+          for f in logo.jpg apply-guide-ar.mp4 apply-guide-en.mp4; do
+            curl -fsS "$B/$f" -o "$f"
+          done
+          ls -l logo.jpg apply-guide-ar.mp4 apply-guide-en.mp4
+      - name: Commit assets
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add logo.jpg apply-guide-ar.mp4 apply-guide-en.mp4
+          git commit -m "Add binary assets" || exit 0
+          git push
